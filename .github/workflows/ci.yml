@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # GitHub disables scheduled workflows on a quiet repository, and pushes then
+  # stop triggering this one too. This allows a run without a new commit.
+  workflow_dispatch:
   # Weekly, so a dependency-free project still finds out when the toolchain
   # or a vulnerability database moves under it.
   schedule:
