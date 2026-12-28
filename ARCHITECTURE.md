@@ -166,7 +166,9 @@ becomes a scanner that gates on vendor labels — the thing we exist to replace.
 ### KEV is bundled, EPSS is not
 
 KEV membership is a binary fact that changes slowly, so a bundled snapshot is
-useful offline on day one and `krinos update` refreshes it.
+useful offline on day one. It is the whole catalogue, never a selection: a CVE
+missing from a partial list looks exactly like one nobody exploits. Each release
+refreshes it, and `krinos version` prints the catalogue date.
 
 EPSS is a numeric probability that changes daily. Shipping a stale table would
 make us *confidently wrong*, which is the one failure mode a triage tool

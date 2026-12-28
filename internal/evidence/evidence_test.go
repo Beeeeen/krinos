@@ -1,8 +1,10 @@
 package evidence
 
 import (
+	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Beeeeen/krinos/internal/model"
 )
@@ -281,5 +283,32 @@ func TestClampBoundsMultipliers(t *testing.T) {
 func TestKEVSnapshotLoaded(t *testing.T) {
 	if KEVSize() == 0 {
 		t.Fatal("the embedded KEV snapshot failed to parse — this is a build-time defect")
+	}
+}
+
+// v0.2.2 and earlier shipped 37 hand-picked entries, which made every other
+// exploited CVE look unexploited. CISA held 1867 when this was written and
+// removes entries only rarely, so a much smaller number means a partial file.
+func TestKEVSnapshotIsTheFullCatalogue(t *testing.T) {
+	if n := KEVSize(); n < 1800 {
+		t.Errorf("the KEV snapshot holds %d entries — it must be the whole catalogue, not a subset", n)
+	}
+	if _, err := time.Parse("2006.01.02", KEVVersion()); err != nil {
+		t.Errorf("the KEV snapshot must say which catalogue it came from: %v", err)
+	}
+	id := regexp.MustCompile(`^CVE-\d{4}-\d{4,}$`)
+	for cve := range kevSet {
+		if !id.MatchString(cve) {
+			t.Errorf("%q is not a CVE ID and can never match a finding", cve)
+		}
+	}
+}
+
+// Text4Shell was in the hand-picked list, but CISA has never listed it.
+// Reporting it as "in the CISA KEV catalogue" was a false statement of fact.
+func TestKEVSnapshotClaimsOnlyWhatCISAListed(t *testing.T) {
+	f := model.Finding{Class: model.ClassDependency, CVEs: []string{"CVE-2022-42889"}}
+	if ev, ok := (Exploitability{}).Evaluate(f, &Context{}); ok {
+		t.Errorf("CVE-2022-42889 is not in the CISA catalogue, got %q", ev.Reason)
 	}
 }

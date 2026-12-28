@@ -44,7 +44,7 @@ body:
     id: version
     attributes:
       label: Krinos version
-      placeholder: krinos v0.2.2
+      placeholder: krinos v0.2.3
     validations:
       required: true
 

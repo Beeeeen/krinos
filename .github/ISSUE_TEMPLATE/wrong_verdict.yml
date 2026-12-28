@@ -64,7 +64,7 @@ body:
     attributes:
       label: Krinos version
       description: Output of `krinos version`.
-      placeholder: krinos v0.2.2
+      placeholder: krinos v0.2.3
     validations:
       required: true
 

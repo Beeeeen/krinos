@@ -142,7 +142,7 @@ your workflow can branch on — no `jq`, no glue.
 
 ```yaml
 - name: Triage security findings
-  uses: Beeeeen/krinos@v0.2.2
+  uses: Beeeeen/krinos@v0.2.3
   with:
     reports: ./security-reports
     fail-on: act
@@ -169,7 +169,7 @@ jobs:
 
       - name: Decide what actually matters
         id: krinos
-        uses: Beeeeen/krinos@v0.2.2
+        uses: Beeeeen/krinos@v0.2.3
         with:
           reports: reports/
           fail-on: act
@@ -187,7 +187,7 @@ jobs:
 Turn the gate off first. Watch the numbers for a week. Then turn it on.
 
 ```yaml
-- uses: Beeeeen/krinos@v0.2.2
+- uses: Beeeeen/krinos@v0.2.3
   with:
     reports: reports/
     soft-fail: true        # never fails the step
@@ -225,7 +225,9 @@ krinos scan --fail-on act     reports/                # any gate, any CI
 ```
 
 Krinos runs offline. The KEV catalogue is bundled, so a scan in an air-gapped
-runner behaves exactly like a scan on a laptop. The action verifies the
+runner behaves exactly like a scan on a laptop. It is a snapshot, so CVEs that
+CISA adds after a release are not recognised until the next one; `krinos version`
+prints its date. The action verifies the
 binary's SHA-256 against the published checksums before running it — a
 security tool that installs itself over an unverified download has no business
 gating anyone's build.

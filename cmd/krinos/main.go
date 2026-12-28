@@ -98,7 +98,7 @@ func run(args []string) int {
 	case "version", "--version", "-V":
 		fmt.Printf("krinos %s\n", version)
 		fmt.Printf("report schema %s\n", render.SchemaVersion)
-		fmt.Printf("bundled KEV entries %d\n", evidence.KEVSize())
+		fmt.Printf("bundled KEV entries %d (CISA catalogue %s)\n", evidence.KEVSize(), evidence.KEVVersion())
 		return exitOK
 	case "help", "--help", "-h":
 		usage(os.Stdout)
