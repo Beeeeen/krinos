@@ -4,7 +4,6 @@
 
 [![CI](https://github.com/Beeeeen/krinos/actions/workflows/ci.yml/badge.svg)](https://github.com/Beeeeen/krinos/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Go Report Card](https://goreportcard.com/badge/github.com/Beeeeen/krinos)](https://goreportcard.com/report/github.com/Beeeeen/krinos)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](go.mod)
 
 ![Krinos turning 31 scanner findings into 6 to act on](docs/assets/demo.gif)
