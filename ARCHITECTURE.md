@@ -143,6 +143,9 @@ the auth/payments/crypto rules. A hardcoded key inside
 
 Reversed, the tool spends its credibility screaming about its own test data.
 
+A secret is still never suppressed. The path lowers its score, but the engine
+keeps it on the watch list, because a real key is disclosed wherever it sits.
+
 ### Path rules match segments, not substrings
 
 A substring rule for `auth` also fires on `internal/blog/author.go`. That
@@ -199,7 +202,7 @@ Known and deliberate, so nobody rediscovers them as bugs:
   in the evidence taxonomy with no layer behind it, so the interface does not
   have to change in v2.
 - **No config file.** Thresholds and path rules are exported struct fields but
-  not yet loadable from `.krinos.yml`. That is v0.2.
+  not yet loadable from `.krinos.yml`. That is planned for v0.3.
 - **Terminal width is fixed at 74 columns.** Detecting it needs either a
   dependency or per-platform syscalls; neither is worth it before someone
   complains.
