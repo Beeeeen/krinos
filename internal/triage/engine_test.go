@@ -2,6 +2,7 @@ package triage
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/Beeeeen/krinos/internal/evidence"
@@ -193,6 +194,49 @@ func TestEngine_IsDeterministic(t *testing.T) {
 		if string(first) != string(again) {
 			t.Fatalf("report differed on run %d", i)
 		}
+	}
+}
+
+// A real key pasted into a test or a README is as disclosed as one in
+// production config. The path may lower its rank, never hide it.
+func TestEngine_NeverSuppressesSecrets(t *testing.T) {
+	paths := []string{
+		"internal/auth/testdata/token.json",
+		"src/__tests__/fixtures/stub-keys.json",
+		"docs/setup.md",
+		"examples/config.env",
+		"vendor/lib/key.pem",
+		"config.go",
+	}
+	for _, sev := range []model.Severity{model.SeverityCritical, model.SeverityHigh, model.SeverityLow} {
+		for _, p := range paths {
+			secret := model.Finding{
+				RuleID:   "generic-api-key",
+				Class:    model.ClassSecret,
+				Severity: sev,
+				Location: model.Location{Path: p},
+			}
+			res := NewEngine().Run([]model.Finding{secret}, &evidence.Context{}).Results[0]
+			if res.Verdict == VerdictSuppress {
+				t.Errorf("%s secret in %s was suppressed at score %.1f", sev, p, res.Score)
+			}
+			for _, ev := range res.Evidence {
+				if strings.Contains(ev.Reason, "not reachable") {
+					t.Errorf("%s: reachability must not excuse a secret: %q", p, ev.Reason)
+				}
+			}
+		}
+	}
+
+	// A fixture must still not gate the build, and the floor is for secrets
+	// only: other findings in test code are suppressed as before.
+	fixture := model.Finding{Class: model.ClassSecret, Severity: model.SeverityCritical, Location: model.Location{Path: "testdata/key.json"}}
+	if got := NewEngine().Run([]model.Finding{fixture}, &evidence.Context{}).Results[0].Verdict; got != VerdictWatch {
+		t.Errorf("a secret in a fixture should be watched, got %s", got)
+	}
+	code := model.Finding{Class: model.ClassCode, Severity: model.SeverityHigh, Location: model.Location{Path: "testdata/bad.go"}}
+	if got := NewEngine().Run([]model.Finding{code}, &evidence.Context{}).Results[0].Verdict; got != VerdictSuppress {
+		t.Errorf("a code finding in a fixture should stay suppressed, got %s", got)
 	}
 }
 

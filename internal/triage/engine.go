@@ -213,6 +213,13 @@ func (e *Engine) score(f model.Finding, ctx *evidence.Context) Result {
 		res.Verdict = VerdictSuppress
 	}
 
+	// A committed credential is disclosed to everyone who can read the
+	// repository, whichever directory it sits in. Evidence may rank it low,
+	// but only a human can confirm it is a sample, so it is never folded away.
+	if f.Class == model.ClassSecret && res.Verdict == VerdictSuppress {
+		res.Verdict = VerdictWatch
+	}
+
 	return res
 }
 

@@ -53,8 +53,8 @@ $ krinos scan ./security-reports/
        backend/internal/payments/config.go:7
        · path-rule  sits on the payments path — a compromise here reaches sensitive data
 
-  ℹ 9 findings are worth tracking but do not gate the build. Show them with --show watch.
-  ℹ 13 findings were suppressed with reasons. Audit them with --show suppressed.
+  ℹ 10 findings are worth tracking but do not gate the build. Show them with --show watch.
+  ℹ 12 findings were suppressed with reasons. Audit them with --show suppressed.
 
   FAIL  6 finding(s) at or above "act" — build gated
 ```
@@ -142,7 +142,7 @@ your workflow can branch on — no `jq`, no glue.
 
 ```yaml
 - name: Triage security findings
-  uses: Beeeeen/krinos@v0.2.3
+  uses: Beeeeen/krinos@v0.2.4
   with:
     reports: ./security-reports
     fail-on: act
@@ -169,7 +169,7 @@ jobs:
 
       - name: Decide what actually matters
         id: krinos
-        uses: Beeeeen/krinos@v0.2.3
+        uses: Beeeeen/krinos@v0.2.4
         with:
           reports: reports/
           fail-on: act
@@ -187,7 +187,7 @@ jobs:
 Turn the gate off first. Watch the numbers for a week. Then turn it on.
 
 ```yaml
-- uses: Beeeeen/krinos@v0.2.3
+- uses: Beeeeen/krinos@v0.2.4
   with:
     reports: reports/
     soft-fail: true        # never fails the step
@@ -244,6 +244,9 @@ These are not aspirations. They are tested, and the tests are named after them.
   are just a scanner that gates on labels.
 - **Nothing is deleted, only folded.** Every suppressed finding keeps the
   reason it was suppressed, and `--show suppressed` prints them all.
+- **A committed secret is never suppressed.** One in a test or docs folder ranks
+  low and does not gate the build, but it stays on the watch list until someone
+  confirms it is fake.
 - **Secrets are never copied into output.** Krinos writes to CI logs and
   build artifacts. Echoing a live credential into them would make us the
   breach.

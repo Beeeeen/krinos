@@ -142,11 +142,18 @@ func (b BlastRadius) Evaluate(f model.Finding, _ *Context) (Evidence, bool) {
 
 	for _, rule := range b.Dampeners {
 		if rule.matches(path) {
+			reason := fmt.Sprintf("located in %s — not reachable from production traffic", rule.Label)
+			if f.Class == model.ClassSecret {
+				// Reachability is no comfort for a credential: nobody has to
+				// run this file to read it. The path only makes a sample
+				// value more likely, and the engine will not suppress it.
+				reason = fmt.Sprintf("located in %s — confirm it is fake", rule.Label)
+			}
 			return Evidence{
 				Kind:       KindBlastRadius,
 				Method:     MethodPathRule,
 				Multiplier: clamp(rule.Multiplier),
-				Reason:     fmt.Sprintf("located in %s — not reachable from production traffic", rule.Label),
+				Reason:     reason,
 			}, true
 		}
 	}
