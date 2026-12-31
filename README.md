@@ -1,5 +1,17 @@
 # Krinos
 
+> [!WARNING]
+> **Krinos is no longer maintained, and it can miss vulnerabilities that are being exploited. Do not use it to gate a build.** This repository was archived on 2026-12-31. There will be no fixes and no new vulnerability data.
+>
+> Known problems in v0.2.4, the last release:
+>
+> - **An exploited vulnerability can be suppressed.** Log4Shell (CVE-2021-44228) under a path such as `site-packages` is ranked as noise, and the scan passes with exit code 0. Reports on container images can contain such paths.
+> - **Exploited vulnerabilities reported by Grype are not recognised.** Grype's SARIF rule IDs do not match the exploited-vulnerability list, so those findings lose that evidence and are not merged with the same finding from Trivy.
+> - **An unreadable report does not fail the scan** when another report can be read. Krinos prints a warning and can still exit with code 0.
+> - **The exploited-vulnerability list stopped at CISA catalogue 2026.12.23.** Later entries are missing, and scan output does not say so. Versions 0.2.0 to 0.2.2 contain only a small hand-picked list.
+>
+> Use your scanner's own results instead, and check them against the current [CISA Known Exploited Vulnerabilities catalogue](https://www.cisa.gov/known-exploited-vulnerabilities-catalog). If a workflow uses `Beeeeen/krinos`, remove that step.
+
 **Your scanners find everything. Krinos tells you what to fix.**
 
 [![CI](https://github.com/Beeeeen/krinos/actions/workflows/ci.yml/badge.svg)](https://github.com/Beeeeen/krinos/actions/workflows/ci.yml)
@@ -32,14 +44,12 @@ No Go? Download a binary from [Releases](https://github.com/Beeeeen/krinos/relea
 
 [Full pipeline, inputs, outputs and other CI systems](docs/github-action.md).
 
-If it shortened your backlog, a star helps the next team find it. If it ranked something wrong, [tell me](https://github.com/Beeeeen/krinos/issues/new?template=wrong_verdict.yml).
-
 ## How it decides
 
 | Question | How it knows |
 | --- | --- |
 | **How directly do you depend on it?** | Dependency manifests: direct or transitive, and development-only when the scanner reports it |
-| **Is anyone exploiting this?** | The complete CISA Known Exploited Vulnerabilities catalogue, and EPSS if you supply a dataset |
+| **Is anyone exploiting this?** | A CISA Known Exploited Vulnerabilities snapshot from 2026-12-23, and EPSS if you supply a dataset |
 | **What would a compromise reach?** | Path rules: auth, payments and crypto count for more; tests and vendored code for less |
 
 Every line of evidence says how it was obtained. `✔ dataset` is a fact that was looked up, `· manifest` is structural evidence, and `· heuristic` is an informed guess.
@@ -74,7 +84,7 @@ krinos scan --format json ./reports/ > krinos.json
 | --- | --- |
 | Trivy JSON | Trivy — vulnerabilities, secrets and misconfigurations |
 | Gitleaks JSON | Gitleaks |
-| SARIF 2.1.0 | Semgrep, CodeQL, Checkov, Bandit, ESLint, Grype, OSV-Scanner, GitHub code scanning, … |
+| SARIF 2.1.0 | Semgrep, CodeQL, Checkov, Bandit, ESLint, OSV-Scanner, GitHub code scanning, … Grype loads, but see the warning above |
 
 SARIF support is deliberate leverage: it is the closest thing this industry
 has to a common tongue, so supporting it well means supporting dozens of tools
@@ -107,7 +117,7 @@ we never write an adapter for.
 - **Ambiguity is reported, not guessed.** When a CVE could belong to several
   packages, Krinos reports it twice rather than attributing it wrongly.
 
-The CISA catalogue is a snapshot. CVEs added after a release are not recognised until the next one, and `krinos version` prints its date.
+The CISA catalogue is a snapshot and will not be updated again. `krinos version` prints its date.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains the design and its known gaps.
 

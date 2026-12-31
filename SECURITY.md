@@ -1,23 +1,10 @@
 # Security Policy
 
-## Reporting a vulnerability
+**Krinos is no longer maintained.** The repository was archived on 2026-12-31. No version receives security fixes, and reports are no longer accepted or answered.
 
-Please report security issues privately through
-[GitHub Security Advisories](https://github.com/Beeeeen/krinos/security/advisories/new).
+Krinos can suppress or fail to recognise vulnerabilities that are being exploited. The known cases are listed at the top of the [README](README.md). Do not use it to gate a build.
 
-Do not open a public issue for a vulnerability.
-
-**What to expect:**
-
-| | |
-| --- | --- |
-| Acknowledgement | within 3 working days |
-| Initial assessment | within 10 working days |
-| Fix or mitigation plan | communicated with the assessment |
-| Public disclosure | coordinated with you, default 90 days |
-
-We will credit you in the advisory unless you ask us not to. We do not
-currently run a paid bounty.
+The rest of this page describes the threat model Krinos was designed around, for anyone reading or forking the code.
 
 ## What we consider a vulnerability in Krinos
 
@@ -45,16 +32,14 @@ model:
 **Not in scope:**
 
 - **Disagreement with a verdict.** Krinos deciding something is `suppress`
-  when you believe it is `act` is a tuning issue. Open a normal issue with the
-  finding and the evidence we printed — we want those, they are how the engine
-  improves, but they are not security reports.
+  when you believe it is `act` was treated as a tuning issue, not a security
+  report.
 - Vulnerabilities in the scanners whose output we read. Report those upstream.
 - Vulnerabilities in a repository you scanned. That is the point of the tool.
 
 ## Supported versions
 
-Pre-1.0, only the latest minor release receives security fixes. After 1.0 we
-will support the current and previous minor release.
+None.
 
 ## Our own supply chain
 
@@ -62,6 +47,3 @@ Krinos has zero third-party dependencies, and CI fails the build if that
 changes. Release binaries are built from a pinned Go toolchain with
 `-trimpath`, and the container image is `scratch`-based with no shell and no
 OS packages.
-
-If you find a way to weaken any of that, we would very much like to hear about
-it.
